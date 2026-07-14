@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090c14">
+    <meta name="description" content="Haizhu GFlow Studio — Google Flow 创作工作台">
+    <title>Haizhu GFlow Studio</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 17 5-4 4 3 3-2 4 3"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5"/><path d="M18.5 15a8 8 0 1 1-.5-8l2 4"/></symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></symbol>
+    </svg>
+
+    <section id="login-screen" class="login-screen" aria-labelledby="login-title">
+      <div class="login-ambient ambient-one"></div>
+      <div class="login-ambient ambient-two"></div>
+      <div class="login-story">
+        <div class="brand-lockup">
+          <span class="brand-mark"><svg><use href="#i-spark"></use></svg></span>
+          <span>HAIZHU / GFLOW</span>
+        </div>
+        <p class="eyebrow">CREATIVE OPERATIONS</p>
+        <h1>把灵感推进到<br><span>可交付的画面。</span></h1>
+        <p class="login-lead">统一管理 Flow 图像与视频生成、任务状态和本地素材。浏览器只是控制台，所有生成仍由安全隔离的后台 Worker 执行。</p>
+        <div class="story-metrics" aria-label="产品特点">
+          <div><strong>01</strong><span>队列化执行</span></div>
+          <div><strong>02</strong><span>本地优先</span></div>
+          <div><strong>03</strong><span>会话隔离</span></div>
+        </div>
+      </div>
+      <div class="login-panel-wrap">
+        <div class="login-panel">
+          <div class="login-panel-icon"><svg><use href="#i-lock"></use></svg></div>
+          <p class="eyebrow">ADMIN ACCESS</p>
+          <h2 id="login-title">管理员登录</h2>
+          <p class="panel-copy">输入部署时配置的管理员密码，进入 Haizhu GFlow Studio。</p>
+          <form id="login-form" novalidate>
+            <label for="admin-password">管理员密码</label>
+            <div class="password-field">
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" required minlength="12" placeholder="至少 12 个字符">
+              <button id="toggle-password" class="icon-button" type="button" aria-label="显示密码" aria-pressed="false"><svg><use href="#i-eye"></use></svg></button>
+            </div>
+            <p id="login-error" class="form-error" role="alert" hidden></p>
+            <button id="login-submit" class="button button-primary button-wide" type="submit">
+              <span>进入工作台</span><svg><use href="#i-arrow"></use></svg>
+            </button>
+          </form>
+          <div class="security-note"><svg><use href="#i-lock"></use></svg><span>密码仅在当前服务中校验，不会写入数据库。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="studio-shell" class="studio-shell" hidden>
+      <aside class="sidebar" aria-label="主导航">
+        <a class="sidebar-brand" href="#overview" aria-label="Haizhu GFlow Studio 首页">
+          <span class="brand-mark small"><svg><use href="#i-spark"></use></svg></span>
+          <span><strong>Haizhu</strong><small>GFlow Studio</small></span>
+        </a>
+        <nav class="main-nav">
+          <button class="nav-item is-active" type="button" data-view="overview"><svg><use href="#i-grid"></use></svg><span>总览</span></button>
+          <button class="nav-item" type="button" data-view="create"><svg><use href="#i-spark"></use></svg><span>创作</span></button>
+          <button class="nav-item" type="button" data-view="queue"><svg><use href="#i-queue"></use></svg><span>任务</span><span id="queue-badge" class="nav-badge" hidden>0</span></button>
+          <button class="nav-item" type="button" data-view="library"><svg><use href="#i-image"></use></svg><span>素材库</span></button>
+          <button class="nav-item" type="button" data-view="settings"><svg><use href="#i-settings"></use></svg><span>设置</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="profile-avatar">AD</div>
+          <div><strong>Administrator</strong><small id="sidebar-profile">default</small></div>
+          <button id="logout-button" class="icon-button" type="button" aria-label="退出登录"><svg><use href="#i-log-out"></use></svg></button>
+        </div>
+      </aside>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <header class="topbar">
+          <div>
+            <p id="page-kicker" class="eyebrow">WORKSPACE</p>
+            <h1 id="page-title">创作总览</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="runtime-status" class="runtime-status"><span></span>服务检查中</span>
+            <button id="refresh-button" class="icon-button bordered" type="button" aria-label="刷新数据"><svg><use href="#i-refresh"></use></svg></button>
+          </div>
+        </header>
+
+        <section id="view-overview" class="view-panel" data-panel="overview" aria-labelledby="overview-heading">
+          <div class="hero-card">
+            <div>
+              <p class="eyebrow">FLOW CONTROL CENTER</p>
+              <h2 id="overview-heading">从一个镜头开始，<br>让队列接管执行。</h2>
+              <p>描述你想看到的画面，选择输出方式，其余工作由后台安全完成。</p>
+              <button class="button button-primary" type="button" data-go="create"><span>开始创作</span><svg><use href="#i-arrow"></use></svg></button>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="frame frame-back"></div><div class="frame frame-mid"></div>
+              <div class="frame frame-front"><span class="play-orb"><svg><use href="#i-play"></use></svg></span><span class="frame-label">STUDIO / LIVE</span></div>
+            </div>
+          </div>
+
+          <div class="stat-grid" aria-label="运行统计">
+            <article class="stat-card"><span class="stat-icon violet"><svg><use href="#i-image"></use></svg></span><div><small>图像素材</small><strong id="stat-images">—</strong></div><span class="stat-meta">IMAGE</span></article>
+            <article class="stat-card"><span class="stat-icon pink"><svg><use href="#i-film"></use></svg></span><div><small>视频素材</small><strong id="stat-videos">—</strong></div><span class="stat-meta">VIDEO</span></article>
+            <article class="stat-card"><span class="stat-icon amber"><svg><use href="#i-clock"></use></svg></span><div><small>等待任务</small><strong id="stat-pending">—</strong></div><span class="stat-meta">PENDING</span></article>
+            <article class="stat-card"><span class="stat-icon green"><svg><use href="#i-spark"></use></svg></span><div><small>执行中</small><strong id="stat-processing">—</strong></div><span class="stat-meta">ACTIVE</span></article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel-card span-two" aria-labelledby="recent-assets-title">
+              <div class="panel-heading"><div><p class="eyebrow">LATEST OUTPUTS</p><h2 id="recent-assets-title">最近素材</h2></div><button class="text-button" type="button" data-go="library">查看全部<svg><use href="#i-arrow"></use></svg></button></div>
+              <div id="recent-assets" class="asset-strip"><div class="skeleton asset-skeleton"></div><div class="skeleton asset-skeleton"></div><div class="skeleton asset-skeleton"></div></div>
+            </section>
+            <section class="panel-card" aria-labelledby="recent-tasks-title">
+              <div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h2 id="recent-tasks-title">任务动态</h2></div><button class="text-button" type="button" data-go="queue">任务列表<svg><use href="#i-arrow"></use></svg></button></div>
+              <div id="recent-tasks" class="compact-task-list"><div class="skeleton line"></div><div class="skeleton line"></div><div class="skeleton line"></div></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-create" class="view-panel" data-panel="create" hidden aria-labelledby="create-heading">
+          <div class="section-intro"><div><p class="eyebrow">NEW GENERATION</p><h2 id="create-heading">创建生成任务</h2><p>任务提交后进入后台队列。关闭页面不会中断执行。</p></div><span class="credit-note"><svg><use href="#i-alert"></use></svg>提交任务可能消耗 Flow 额度</span></div>
+          <div class="create-layout">
+            <form id="generation-form" class="generation-card" novalidate>
+              <fieldset class="kind-picker"><legend>输出类型</legend><label><input type="radio" name="kind" value="image" checked><span><svg><use href="#i-image"></use></svg><strong>图像</strong><small>Imagen / Nano Banana</small></span></label><label><input type="radio" name="kind" value="video"><span><svg><use href="#i-film"></use></svg><strong>视频</strong><small>Veo / Flow Video</small></span></label></fieldset>
+              <div class="field-group"><label for="prompt">画面描述 <span>必填</span></label><textarea id="prompt" name="prompt" rows="7" maxlength="4000" required placeholder="例如：一座临海的现代美术馆，清晨薄雾穿过玻璃幕墙，电影级广角镜头……"></textarea><div class="field-help"><span>建议包含主体、环境、光线、镜头和氛围</span><span id="prompt-count">0 / 4000</span></div></div>
+              <div class="form-grid">
+                <div class="field-group"><label for="model">生成模型</label><select id="model" name="model"></select></div>
+                <div class="field-group"><label for="aspect">画面比例</label><select id="aspect" name="aspect"></select></div>
+                <div class="field-group"><label for="count">生成数量</label><select id="count" name="count"><option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option><option value="4">4 个</option></select></div>
+                <div id="duration-field" class="field-group" hidden><label for="duration">视频时长</label><select id="duration" name="duration"><option value="4">4 秒</option><option value="6">6 秒</option><option value="8" selected>8 秒</option><option value="10">10 秒</option></select></div>
+              </div>
+              <details class="advanced-options"><summary>高级选项</summary><div class="form-grid"><div class="field-group"><label for="seed">随机种子</label><input id="seed" name="seed" type="number" min="0" max="2147483647" inputmode="numeric" placeholder="留空为随机"></div><div class="field-group"><label for="project-id">Flow 项目 ID</label><input id="project-id" name="project_id" type="text" maxlength="128" placeholder="留空则自动创建"></div></div></details>
+              <p id="generation-error" class="form-error" role="alert" hidden></p>
+              <button id="generation-submit" class="button button-primary button-wide" type="submit"><svg><use href="#i-spark"></use></svg><span>加入生成队列</span></button>
+            </form>
+            <aside class="workflow-card" aria-label="执行流程"><p class="eyebrow">WORKFLOW</p><h3>后台执行流程</h3><ol><li><span>01</span><div><strong>安全入队</strong><small>请求经过管理员会话校验</small></div></li><li><span>02</span><div><strong>Worker 串行处理</strong><small>避免同一 Chrome 配置冲突</small></div></li><li><span>03</span><div><strong>素材自动归档</strong><small>结果写入本地目录与素材库</small></div></li></ol><div class="workflow-status"><span class="pulse-dot"></span><div><strong>Worker 已连接</strong><small id="workflow-profile">Profile: default</small></div></div></aside>
+          </div>
+        </section>
+
+        <section id="view-queue" class="view-panel" data-panel="queue" hidden aria-labelledby="queue-heading">
+          <div class="section-intro"><div><p class="eyebrow">TASK OPERATIONS</p><h2 id="queue-heading">任务队列</h2><p>查看等待、执行和已完成任务。仅等待中的任务可以取消。</p></div><div class="segmented-control" role="group" aria-label="任务状态筛选"><button class="is-active" type="button" data-task-filter="">全部</button><button type="button" data-task-filter="pending">等待</button><button type="button" data-task-filter="processing">执行中</button><button type="button" data-task-filter="completed">完成</button><button type="button" data-task-filter="failed">失败</button></div></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>任务</th><th>类型</th><th>状态</th><th>更新时间</th><th><span class="sr-only">操作</span></th></tr></thead><tbody id="task-table-body"><tr><td colspan="5"><div class="table-loading"><span class="spinner"></span>正在读取任务…</div></td></tr></tbody></table></div><div id="task-empty" class="empty-state" hidden><svg><use href="#i-queue"></use></svg><h3>队列还是空的</h3><p>创建第一个图像或视频任务，执行进度会显示在这里。</p><button class="button button-secondary" type="button" data-go="create">创建任务</button></div></div>
+        </section>
+
+        <section id="view-library" class="view-panel" data-panel="library" hidden aria-labelledby="library-heading">
+          <div class="section-intro"><div><p class="eyebrow">ASSET LIBRARY</p><h2 id="library-heading">素材库</h2><p>浏览已写入本地目录的图像和视频结果。</p></div><div class="segmented-control" role="group" aria-label="素材类型筛选"><button class="is-active" type="button" data-asset-filter="all">全部</button><button type="button" data-asset-filter="image">图像</button><button type="button" data-asset-filter="video">视频</button></div></div>
+          <div id="asset-grid" class="asset-grid"><div class="skeleton asset-tile-skeleton"></div><div class="skeleton asset-tile-skeleton"></div><div class="skeleton asset-tile-skeleton"></div><div class="skeleton asset-tile-skeleton"></div></div>
+          <div id="asset-empty" class="empty-state standalone" hidden><svg><use href="#i-image"></use></svg><h3>尚无可展示素材</h3><p>生成完成且文件写入本地后，素材会自动出现在这里。</p><button class="button button-secondary" type="button" data-go="create">开始创作</button></div>
+        </section>
+
+        <section id="view-settings" class="view-panel" data-panel="settings" hidden aria-labelledby="settings-heading">
+          <div class="section-intro"><div><p class="eyebrow">RUNTIME & SECURITY</p><h2 id="settings-heading">运行设置</h2><p>查看当前服务状态与关键安全约束。敏感配置不会在页面中显示。</p></div></div>
+          <div class="settings-grid">
+            <article class="settings-card"><span class="settings-icon"><svg><use href="#i-server"></use></svg></span><div><small>后台服务</small><h3>FastAPI + FlowWorker</h3><p>所有生成任务通过 SQLite 队列交给单一 Worker，保持浏览器 Profile 所有权清晰。</p><dl><div><dt>数据库</dt><dd id="settings-db">检查中</dd></div><div><dt>活动 Profile</dt><dd id="settings-profile">default</dd></div></dl></div></article>
+            <article class="settings-card"><span class="settings-icon"><svg><use href="#i-lock"></use></svg></span><div><small>访问安全</small><h3>管理员会话保护</h3><p>会话使用 HttpOnly、SameSite Cookie 与服务端 HMAC 签名。修改管理员密码会立即让旧会话失效。</p><dl><div><dt>认证状态</dt><dd class="success-text">已登录</dd></div><div><dt>跨站写入</dt><dd class="success-text">已阻止</dd></div></dl></div></article>
+            <article class="settings-card wide"><span class="settings-icon warning"><svg><use href="#i-alert"></use></svg></span><div><small>运行提示</small><h3>不要同时用 CLI 占用同一 Profile</h3><p>Chrome 不允许两个进程同时打开同一持久化 Profile。Studio 运行时请通过本界面提交任务；如需并行 CLI，请使用另一个 Profile。</p></div></article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

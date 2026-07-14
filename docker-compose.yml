@@ -7,6 +7,41 @@
 # GCS emulator:           set STORAGE_EMULATOR_HOST=http://localhost:4443
 
 services:
+  # Authenticated Haizhu GFlow Studio control plane.
+  # Start: docker compose --profile studio up --build studio
+  # The two secrets intentionally have no default; an empty value makes startup fail safely.
+  studio:
+    profiles: ["studio"]
+    build:
+      context: .
+    image: haizhu-gflow-studio:local
+    ports:
+      - "${GFLOW_STUDIO_PORT:-8000}:8000"
+    environment:
+      GFLOW_GUI_ADMIN_PASSWORD: ${GFLOW_GUI_ADMIN_PASSWORD:-}
+      GFLOW_DAEMON_TOKEN: ${GFLOW_DAEMON_TOKEN:-}
+      GFLOW_CLI_PROFILE: ${GFLOW_CLI_PROFILE:-default}
+      GFLOW_CLI_HOME: /data/gflow
+      GFLOW_CLI_DB_PATH: /data/gflow/gflow.db
+      GFLOW_CLI_OUTPUT_DIR: /data/output
+      GFLOW_CLI_HEADLESS: ${GFLOW_CLI_HEADLESS:-false}
+      GFLOW_CLI_LOG_FORMAT: ${GFLOW_CLI_LOG_FORMAT:-json}
+    volumes:
+      - studio_home:/data/gflow
+      - studio_output:/data/output
+    shm_size: "2gb"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 20s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
   # S3-compatible local storage — for testing the [s3] extra without real AWS.
   # Endpoint: http://localhost:9000
   # Console:  http://localhost:9001
@@ -43,5 +78,7 @@ services:
       retries: 5
 
 volumes:
+  studio_home:
+  studio_output:
   minio_data:
   fake_gcs_data:

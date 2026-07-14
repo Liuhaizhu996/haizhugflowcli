@@ -3,17 +3,23 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import secrets
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import structlog
 from fastapi import FastAPI, Request, Response
-from starlette.types import ASGIApp, Receive, Scope, Send
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from gflow_cli.config import get_settings
 from gflow_cli.data.redaction import redact_metadata
 from gflow_cli.data.store import DataStore
 from gflow_cli.mcp.server import server
+from gflow_cli.ui.auth import validate_admin_password
+from gflow_cli.ui.rest import router as rest_router
 from gflow_cli.worker.daemon import FlowWorker
 from gflow_cli.worker.queue import QueueRepository
 
@@ -24,6 +30,14 @@ logger = structlog.get_logger()
 async def lifespan(app: FastAPI):
     # Startup
     settings = get_settings()
+    secret = settings.gui_admin_password
+    try:
+        validate_admin_password(secret.get_secret_value() if secret else None)
+    except ValueError as exc:
+        msg = (
+            "GFlow Studio requires GFLOW_GUI_ADMIN_PASSWORD with at least 12 non-default characters"
+        )
+        raise RuntimeError(msg) from exc
     profile_name = settings.profile or "default"
     db_path = settings.resolved_db_path()
 
@@ -73,7 +87,31 @@ async def lifespan(app: FastAPI):
     logger.info("gflow-daemon worker stopped cleanly")
 
 
-app = FastAPI(title="gflow-daemon", lifespan=lifespan)
+app = FastAPI(
+    title="Haizhu GFlow Studio",
+    version="1.0",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
+app.include_router(rest_router)
+
+_STATIC_DIR = Path(__file__).with_name("static")
+
+
+@app.get("/", include_in_schema=False)
+async def studio_index() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "index.html", media_type="text/html")
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz() -> dict[str, str]:
+    """Non-sensitive liveness endpoint used by container orchestrators."""
+    return {"status": "ok"}
+
+
+app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="studio-static")
 
 mcp_sse_app = server.sse_app(mount_path="/mcp")
 
@@ -126,6 +164,67 @@ class LogMcpRequestsMiddleware:
 
 
 app.add_middleware(LogMcpRequestsMiddleware)
+
+
+class McpTokenMiddleware:
+    """Require the daemon bearer token when one is configured."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        path = str(scope.get("path", ""))
+        if scope["type"] == "http" and path.startswith("/mcp"):
+            expected = get_settings().daemon_token
+            if expected:
+                headers = {
+                    key.decode("latin-1").casefold(): value.decode("latin-1")
+                    for key, value in scope.get("headers", [])
+                }
+                supplied = headers.get("authorization", "")
+                valid = supplied.startswith("Bearer ") and secrets.compare_digest(
+                    supplied[7:], expected
+                )
+                if not valid:
+                    response = JSONResponse(
+                        {"detail": "A valid daemon bearer token is required"}, status_code=401
+                    )
+                    await response(scope, receive, send)
+                    return
+        await self.app(scope, receive, send)
+
+
+class SecurityHeadersMiddleware:
+    """Apply a strict offline-first browser security policy."""
+
+    _HEADERS = (
+        (
+            b"content-security-policy",
+            b"default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; "
+            b"object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        ),
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"no-referrer"),
+        (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+    )
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async def security_send(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                headers.extend(self._HEADERS)
+                message["headers"] = headers
+            await send(message)
+
+        await self.app(scope, receive, security_send)
+
+
+app.add_middleware(McpTokenMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 class AlreadySentResponse(Response):

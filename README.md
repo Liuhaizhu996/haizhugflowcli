@@ -53,6 +53,22 @@ Outputs land under `$GFLOW_CLI_OUTPUT_DIR`, or you can route them to S3, MinIO, 
 
 For the full 10-minute walkthrough with troubleshooting and multi-account setup, see **[USER_GUIDE: Journey 1](docs/USER_GUIDE.md#journey-1--first-time-setup-10-minutes)**.
 
+## Haizhu GFlow Studio (GUI)
+
+The repository now includes a responsive web workbench for image/video creation,
+queue monitoring, and local asset review. It reuses the same SQLite catalog and
+`FlowWorker`; the browser UI never drives Flow directly.
+
+```powershell
+$env:GFLOW_GUI_ADMIN_PASSWORD = "replace-with-a-long-random-password"
+gflow serve --profile default
+# Open http://127.0.0.1:8000/
+```
+
+An administrator password is mandatory. Non-local binds additionally require an
+independent `GFLOW_DAEMON_TOKEN`. See [Studio & Docker deployment](docs/STUDIO.md)
+for the full security model, Compose profile, and headed-Chrome constraints.
+
 ## Examples
 
 One command in, real Flow output back. Left: `gflow image t2i` generating a photorealistic scene in your library. Right: a frame-to-frame transform.
@@ -74,6 +90,7 @@ Reproduce the recording with [`scripts/record_demo.ps1`](scripts/record_demo.ps1
 | Topic | Read |
 |---|---|
 | 🎯 **Getting started** | [User Guide](docs/USER_GUIDE.md) · [Usage](docs/USAGE.md) · [Configuration](docs/CONFIGURATION.md) |
+| **GUI & deployment** | [Haizhu GFlow Studio](docs/STUDIO.md) · administrator login, REST, Docker Compose |
 | **Storage & catalog** | [External Storage](docs/EXTERNAL_STORAGE.md) · [Data Layer](docs/DATA_LAYER.md) |
 | 🎭 **Characters** | [Characters](docs/CHARACTER.md), reusable subjects (`gflow character`) |
 | 🤖 **Agentic & automation** | [Instructions](docs/INSTRUCTIONS.md) (`gflow instructions`, persistent brief cards) · [Movie](docs/MOVIE.md) (`gflow movie`, multi-scene manifests) · [Tools](docs/TOOLS.md) (`--tool`, prompt rewriting) · [MCP server](docs/MCP.md) (`gflow mcp run` / `gflow serve`) |

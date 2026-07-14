@@ -150,18 +150,24 @@ Use this if you cloned the repository locally and run it via `uv`:
 ### SSE Daemon Setup (`gflow serve`)
 For decoupled clients, local web interfaces, or multi-process frontends, you can run the daemon as an HTTP/SSE service:
 ```bash
+export GFLOW_GUI_ADMIN_PASSWORD='replace-with-a-long-random-password'
 gflow serve --port 8000 --host 127.0.0.1 --profile default
 ```
-This serves the MCP server over Server-Sent Events under FastMCP's standard paths:
-* **Connection endpoint (SSE stream):** `http://127.0.0.1:8000/sse`
-* **Command posting endpoint:** `http://127.0.0.1:8000/messages/`
+This starts the full Haizhu GFlow Studio daemon and serves MCP under the mounted
+FastMCP paths:
+
+* **Studio:** `http://127.0.0.1:8000/`
+* **Connection endpoint (SSE stream):** `http://127.0.0.1:8000/mcp/sse`
+* **Command posting endpoint:** `http://127.0.0.1:8000/mcp/messages/`
+* **REST surface:** `http://127.0.0.1:8000/api/v1/`
 
 Non-loopback binds (e.g. `--host 0.0.0.0`) require `GFLOW_DAEMON_TOKEN` to be set.
+MCP clients must send it as `Authorization: Bearer <token>`. The GUI uses its
+separate administrator session and should not reuse this token.
 
-> **Note:** the background `FlowWorker` queue manager and the REST `/api/v1`
-> surface are built as internal foundation but are **not yet wired into**
-> `gflow serve` — it currently runs the MCP/SSE server only. See the
-> [CHANGELOG](../CHANGELOG.md) for the roadmap.
+> **Note:** the background `FlowWorker`, REST `/api/v1`, and packaged Studio SPA
+> now share the same FastAPI lifespan. Generation is always enqueued; neither REST
+> nor the browser UI drives Playwright inline. See [STUDIO.md](STUDIO.md).
 
 ---
 

@@ -128,6 +128,73 @@ class QueueRepository:
             updated_at=row["updated_at"],
         )
 
+    def list_tasks(
+        self,
+        *,
+        status: str | None = None,
+        profile_name: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[QueueTask]:
+        rows = self._store.conn.execute(
+            """
+            SELECT
+                task_id, profile_name, task_type, payload_json,
+                status, flow_media_id, error_json, created_at, updated_at
+            FROM generation_queue
+            WHERE (? IS NULL OR status = ?)
+              AND (? IS NULL OR profile_name = ?)
+            ORDER BY created_at DESC, task_id DESC
+            LIMIT ? OFFSET ?
+            """,
+            (status, status, profile_name, profile_name, limit, offset),
+        ).fetchall()
+        return [
+            QueueTask(
+                task_id=row["task_id"],
+                profile_name=row["profile_name"],
+                task_type=row["task_type"],
+                payload=json.loads(row["payload_json"]),
+                status=row["status"],
+                flow_media_id=row["flow_media_id"],
+                error=json.loads(row["error_json"]) if row["error_json"] else None,
+                created_at=row["created_at"],
+                updated_at=row["updated_at"],
+            )
+            for row in rows
+        ]
+
+    def count_tasks(self, *, status: str | None = None, profile_name: str | None = None) -> int:
+        row = self._store.conn.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM generation_queue
+            WHERE (? IS NULL OR status = ?)
+              AND (? IS NULL OR profile_name = ?)
+            """,
+            (status, status, profile_name, profile_name),
+        ).fetchone()
+        return int(row["total"])
+
+    def cancel_pending_task(self, task_id: str) -> bool:
+        now = _utc_now()
+        error_payload = {
+            "type": "https://gflow-cli.dev/errors/cancelled",
+            "title": "Task Cancelled",
+            "status": 409,
+            "detail": "The pending task was cancelled by the Studio administrator.",
+        }
+        with self._store.transaction(immediate=True):
+            cursor = self._store.conn.execute(
+                """
+                UPDATE generation_queue
+                SET status = 'failed', error_json = ?, updated_at = ?
+                WHERE task_id = ? AND status = 'pending'
+                """,
+                (json.dumps(error_payload), now, task_id),
+            )
+        return cursor.rowcount == 1
+
     def update_task_status(
         self,
         task_id: str,

@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from dotenv import dotenv_values
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from gflow_cli import paths
@@ -466,6 +466,20 @@ class Settings(BaseSettings):
         le=65535,
         validation_alias=AliasChoices("GFLOW_CLI_DAEMON_PORT", "GFLOW_DAEMON_PORT"),
         description="Port for the FastAPI daemon server. Default is 8000.",
+    )
+    gui_admin_password: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("GFLOW_CLI_GUI_ADMIN_PASSWORD", "GFLOW_GUI_ADMIN_PASSWORD"),
+        description="Administrator password required to access GFlow Studio.",
+    )
+    gui_session_ttl_seconds: int = Field(
+        default=28_800,
+        ge=300,
+        le=86_400,
+        validation_alias=AliasChoices(
+            "GFLOW_CLI_GUI_SESSION_TTL_SECONDS", "GFLOW_GUI_SESSION_TTL_SECONDS"
+        ),
+        description="Lifetime of a signed GFlow Studio administrator session.",
     )
 
     # --- derived path helpers --------------------------------------------

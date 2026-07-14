@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Haizhu GFlow Studio.** `gflow serve` now launches an embedded, responsive web
+  workbench with administrator login, T2I/T2V creation, task monitoring/cancellation,
+  catalog browsing, and local media previews. The GUI is a packaged zero-build SPA;
+  it reuses the existing SQLite queue and `FlowWorker` and never starts a second Flow
+  browser path. New REST endpoints live under `/api/v1`, while MCP-SSE remains under
+  `/mcp` with daemon-token protection.
+- **Production deployment assets.** Added a non-root Google Chrome/Xvfb Docker image,
+  an opt-in Compose `studio` profile, health checks, persistent profile/output volumes,
+  and a deployment guide that documents the real-Chrome profile/display limitations.
+
+### Security
+
+- Studio requires `GFLOW_GUI_ADMIN_PASSWORD` (12+ non-default characters) and issues
+  HMAC-signed, expiring HttpOnly/SameSite sessions. Mutations enforce same-origin
+  requests, browser responses carry a strict CSP, and passwords/tokens are never
+  persisted or returned. Non-local `gflow serve` binds still require a separate
+  `GFLOW_DAEMON_TOKEN`.
+
 ## [0.34.0] — 2026-07-12
 
 ### Added

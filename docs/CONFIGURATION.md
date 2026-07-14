@@ -261,6 +261,41 @@ GFLOW_CLI_HISTORY_PROMPTS=redacted gflow image t2i "confidential brief"
 **When to set it:** capturing locale-invariant DOM via `scripts/dev/capture_locale_invariants.py`, or live-verifying a generation under a non-EN account language.
 **Important:** Chrome's *UI* language is independently forced to `en-US` via the `--lang=en-US` launch arg (so Flow keeps serving `/fx/tools/flow/` and the editor's localized text selectors keep working). This env var only affects request headers — not the editor UI you see. See [KNOWN_ISSUES § issue #24](../KNOWN_ISSUES.md) for the path to dropping `--lang=en-US`.
 
+### `GFLOW_GUI_ADMIN_PASSWORD`
+
+**What:** Administrator password required by `gflow serve` for Haizhu GFlow Studio.
+**Default:** none; the server fails safely until a value is configured.
+**Minimum:** 12 non-default characters.
+
+The value is loaded as a Pydantic `SecretStr`, is never written to the SQLite
+catalog, and is used to derive the HMAC signing key for short-lived GUI sessions.
+Changing it invalidates every existing browser session. The longer
+`GFLOW_CLI_GUI_ADMIN_PASSWORD` spelling is accepted as an alias.
+
+### `GFLOW_GUI_SESSION_TTL_SECONDS`
+
+**What:** Lifetime of the signed administrator browser session.
+**Default:** `28800` (8 hours).
+**Range:** `300`–`86400` seconds.
+
+### `GFLOW_DAEMON_TOKEN`
+
+**What:** Bearer token for the daemon's `/mcp` HTTP/SSE surface.
+**Required when:** `gflow serve` binds to anything other than `127.0.0.1`.
+**Default:** unset.
+
+Use a separate random value from the GUI administrator password. The longer
+`GFLOW_CLI_DAEMON_TOKEN` spelling is accepted as an alias. See
+[STUDIO.md](STUDIO.md) for reverse-proxy and Docker guidance.
+
+### `GFLOW_DAEMON_PORT`
+
+**What:** Default daemon port for programmatic settings consumers.
+**Default:** `8000`.
+**Range:** `1`–`65535`.
+
+The explicit `gflow serve --port` option takes precedence for the CLI invocation.
+
 ## Output paths
 
 The default output scheme keeps generated assets sortable, dated, and grouped by job:

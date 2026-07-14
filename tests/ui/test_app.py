@@ -7,10 +7,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from gflow_cli.config import get_settings
+from gflow_cli.config import get_settings, reset_settings
 from gflow_cli.data.store import DataStore
 from gflow_cli.ui.app import app, lifespan
 from gflow_cli.worker.queue import QueueRepository
+
+
+@pytest.fixture(autouse=True)
+def studio_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GFLOW_GUI_ADMIN_PASSWORD", "correct horse battery")
+    reset_settings()
 
 
 @pytest.fixture
@@ -26,7 +32,7 @@ def mock_worker():
 
 def test_app_routes() -> None:
     # Verify the FastMCP and proxy routes are registered in the FastAPI app
-    route_paths = [route.path for route in app.routes]
+    route_paths = [route.path for route in app.routes if hasattr(route, "path")]
     assert "/mcp" in route_paths
     assert "/mcp/message" in route_paths
 
@@ -57,6 +63,19 @@ def test_message_proxying(mock_worker) -> None:
             assert response.status_code == 200
             assert len(calls) == 1
             assert calls[0]["path"] == "/messages"
+
+
+def test_mcp_requires_bearer_token_when_configured(
+    mock_worker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GFLOW_DAEMON_TOKEN", "independent-daemon-token")
+    reset_settings()
+    with TestClient(app) as client:
+        blocked = client.get("/mcp")
+        assert blocked.status_code == 401
+
+        allowed = client.get("/mcp", headers={"Authorization": "Bearer independent-daemon-token"})
+        assert allowed.status_code != 401
 
 
 def test_startup_db_sweep(mock_worker) -> None:

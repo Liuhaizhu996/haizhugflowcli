@@ -454,3 +454,23 @@ class TestDaemonSettings:
         monkeypatch.setenv("GFLOW_DAEMON_PORT", "70000")
         with pytest.raises(ValidationError):
             Settings()
+
+    def test_studio_security_defaults(self, clean_env: None) -> None:
+        settings = Settings()
+        assert settings.gui_admin_password is None
+        assert settings.gui_session_ttl_seconds == 28_800
+
+    def test_studio_security_aliases(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("GFLOW_GUI_ADMIN_PASSWORD", "correct horse battery")
+        monkeypatch.setenv("GFLOW_GUI_SESSION_TTL_SECONDS", "3600")
+        settings = Settings()
+        assert settings.gui_admin_password is not None
+        assert settings.gui_admin_password.get_secret_value() == "correct horse battery"
+        assert settings.gui_session_ttl_seconds == 3600
+
+    def test_invalid_studio_session_ttl_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from pydantic import ValidationError
+
+        monkeypatch.setenv("GFLOW_GUI_SESSION_TTL_SECONDS", "30")
+        with pytest.raises(ValidationError):
+            Settings()

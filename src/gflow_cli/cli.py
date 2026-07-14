@@ -455,37 +455,69 @@ def mcp_setup(target: str) -> None:
 )
 @click.option("--profile", default=None, help="Profile for the background worker.")
 def serve(port: int, host: str, profile: str | None) -> None:
-    """Start the gflow MCP server over HTTP/SSE.
+    """Start Haizhu GFlow Studio and MCP over HTTP/SSE.
 
     \b
     Foundation for Gflow Studio and external API consumers:
-      • MCP-SSE at /sse — JSON-RPC event stream (POST messages to /messages/)
-      • REST /api/v1/* — CRUD + generation queue (planned)
-      • Background FlowWorker — sequential generation (planned)
+      • Studio at / — authenticated generation, queue, and asset library
+      • MCP-SSE at /mcp/sse — JSON-RPC event stream
+      • REST /api/v1/* — authenticated CRUD + generation queue
+      • Background FlowWorker — sequential generation broker
 
     \b
     Example:
       gflow serve --port 8000
       gflow serve --host 0.0.0.0 --port 8000  # requires GFLOW_DAEMON_TOKEN
     """
-    if host != "127.0.0.1":
-        token = get_settings().daemon_token if hasattr(get_settings(), "daemon_token") else None
-        if not token:
+    import os
+
+    from gflow_cli.config import reset_settings
+    from gflow_cli.ui.auth import validate_admin_password
+
+    previous_profile = os.environ.get("GFLOW_CLI_PROFILE")
+    if profile:
+        os.environ["GFLOW_CLI_PROFILE"] = profile
+        reset_settings()
+
+    try:
+        settings = get_settings()
+        secret = settings.gui_admin_password
+        try:
+            validate_admin_password(secret.get_secret_value() if secret else None)
+        except ValueError:
             console.print(
-                "[red]Error:[/red] Binding to a non-localhost address requires "
-                "[bold]GFLOW_DAEMON_TOKEN[/bold] to be set.\n"
-                "[dim]Set it in .env (CWD or $GFLOW_CLI_HOME) or as an environment variable.[/dim]"
+                "[red]Error:[/red] GFlow Studio requires "
+                "[bold]GFLOW_GUI_ADMIN_PASSWORD[/bold] with at least 12 non-default characters."
             )
             sys.exit(11)
 
-    console.print(
-        f"\n[bold]🎬 gflow daemon[/bold] starting on [cyan]{host}:{port}[/cyan]\n"
-        f"  MCP-SSE: [cyan]http://{host}:{port}/sse[/cyan]\n"
-    )
+        if host != "127.0.0.1":
+            token = settings.daemon_token
+            if not token:
+                console.print(
+                    "[red]Error:[/red] Binding to a non-localhost address requires "
+                    "[bold]GFLOW_DAEMON_TOKEN[/bold] to be set.\n"
+                    "[dim]Set it in .env (CWD or $GFLOW_CLI_HOME) or as an "
+                    "environment variable.[/dim]"
+                )
+                sys.exit(11)
 
-    from gflow_cli.mcp.server import main_sse
+        console.print(
+            f"\n[bold]Haizhu GFlow Studio[/bold] starting on [cyan]{host}:{port}[/cyan]\n"
+            f"  Studio: [cyan]http://{host}:{port}/[/cyan]\n"
+            f"  MCP-SSE: [cyan]http://{host}:{port}/mcp/sse[/cyan]\n"
+        )
 
-    main_sse(host=host, port=port)
+        from gflow_cli.ui.server import run_server
+
+        run_server(host=host, port=port)
+    finally:
+        if profile:
+            if previous_profile is None:
+                os.environ.pop("GFLOW_CLI_PROFILE", None)
+            else:
+                os.environ["GFLOW_CLI_PROFILE"] = previous_profile
+            reset_settings()
 
 
 if __name__ == "__main__":
