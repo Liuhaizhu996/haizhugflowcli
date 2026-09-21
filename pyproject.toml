@@ -57,7 +57,7 @@ gcs = [
 ]
 s3 = [
     "universal_pathlib>=0.2.5",
-    "s3fs>=2024.2.0",
+    "s3fs>=2026.7.0",
 ]
 # Video-chain extra — PyAV for the last-frame extractor (no system ffmpeg needed).
 chain = [
@@ -157,7 +157,7 @@ dev = [
 containers = [
     { include-group = "dev" },
     "testcontainers>=4.8.0",
-    "s3fs>=2024.2.0",
+    "s3fs>=2026.7.0",
     "gcsfs>=2024.2.0",
     "universal_pathlib>=0.2.5",
 ]
